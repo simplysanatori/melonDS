@@ -140,6 +140,8 @@ public:
     bool MapAtAddress(u32 addr) noexcept;
 
     static bool IsFastMemSupported();
+    /// False: this instance's memory could not be shared, so it has no fast memory.
+    bool IsShared() const noexcept { return Shared; }
 
     static void RegisterFaultHandler();
     static void UnregisterFaultHandler();
@@ -171,6 +173,7 @@ private:
     void* FastMem9Start;
     void* FastMem7Start;
     u8* MemoryBase = nullptr;
+    bool Shared = true;
 
 #if defined(__SWITCH__)
     VirtmemReservation* FastMem9Reservation, *FastMem7Reservation;

@@ -973,12 +973,22 @@ ARMJIT_Memory::ARMJIT_Memory(melonDS::NDS& nds) : NDS(nds)
     }
     shm_unlink(fastmemPidName);
 #endif
-    if (ftruncate(MemoryFile, MemoryTotalSize) < 0)
+#if !defined(__ANDROID__) // there it has its size already, and refuses another
+    if (MemoryFile >= 0 && ftruncate(MemoryFile, MemoryTotalSize) < 0)
     {
-        Log(LogLevel::Error, "Failed to allocate memory using ftruncate! (%s)", strerror(errno));
+        Log(LogLevel::Error, "Failed to allocate memory using ftruncate! (%s)\n", strerror(errno));
     }
+#endif
 
-    mmap(MemoryBase, MemoryTotalSize, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_FIXED, MemoryFile, 0);
+    Shared = MemoryFile >= 0 &&
+        mmap(MemoryBase, MemoryTotalSize, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_FIXED, MemoryFile, 0) != MAP_FAILED;
+    if (!Shared)
+    {
+        // The console's memory all the same, which just can't be mapped a second time
+        Log(LogLevel::Error, "Failed to map shared memory, fast memory is disabled. (%s)\n", strerror(errno));
+        if (mmap(MemoryBase, MemoryTotalSize, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_FIXED, -1, 0) == MAP_FAILED)
+            Log(LogLevel::Error, "Failed to map memory! (%s)\n", strerror(errno));
+    }
 #endif
     FastMem9Start = MemoryBase+MemoryTotalSize;
     FastMem7Start = static_cast<u8*>(FastMem9Start)+AddrSpaceSize;
