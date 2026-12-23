@@ -118,6 +118,10 @@ struct NDSArgs
     /// Defaults to the software renderer.
     /// Can be changed later at any time.
     std::unique_ptr<melonDS::Renderer3D> Renderer3D = std::make_unique<SoftRenderer>();
+
+    /// Give the DS 8 MB of main RAM, as in debug consoles, instead of 4 MB.
+    /// Some ROM hacks need it. Ignored in DSi mode.
+    bool DebugMainRAM = false;
 };
 
 /// Arguments to pass into the DSi constructor.

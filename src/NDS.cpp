@@ -100,6 +100,7 @@ NDS::NDS(NDSArgs&& args, int type, void* userdata) noexcept :
     ARM9BIOS(*args.ARM9BIOS),
     ARM7BIOSNative(CRC32(ARM7BIOS.data(), ARM7BIOS.size()) == ARM7BIOSCRC32),
     ARM9BIOSNative(CRC32(ARM9BIOS.data(), ARM9BIOS.size()) == ARM9BIOSCRC32),
+    DebugMainRAM(args.DebugMainRAM),
     JIT(*this, args.JIT),
     SPU(*this, args.BitDepth, args.Interpolation, args.OutputSampleRate),
     Mic(*this),
@@ -462,7 +463,7 @@ void NDS::Reset()
     else
     {
         ARM9ClockShift = 1;
-        MainRAMMask = 0x3FFFFF;
+        MainRAMMask = DebugMainRAM ? 0x7FFFFF : 0x3FFFFF;
     }
     // has to be called before InitTimings
     // otherwise some PU settings are completely

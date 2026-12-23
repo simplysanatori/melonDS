@@ -300,6 +300,7 @@ public: // TODO: Encapsulate the rest of these members
 
     u8* MainRAM;
     u32 MainRAMMask;
+    const bool DebugMainRAM;
 
     const u32 MainRAMMaxSize = 0x1000000;
 

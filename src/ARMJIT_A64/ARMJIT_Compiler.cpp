@@ -129,6 +129,12 @@ void Compiler::A_Comp_MSR()
     else
     {
         mask &= 0xFFFFFFDF;
+
+        // No fields to write. E320F000 (NOP on ARMv6K and later) ends up here.
+        // ~mask can't be encoded as a logical immediate, so it would clear CPSR.
+        if (mask == 0)
+            return;
+
         CPSRDirty = true;
 
         if ((mask & 0xFF) == 0)
